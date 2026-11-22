@@ -92,7 +92,7 @@
 |---|---|
 | 定義抽取 | C++ 3 萬層模板鏈 stack overflow；Elixir `when` 守衛、`defimpl`／`defprotocol` 的函式遺失，不同模組同名函式被合併；一行宣告多個名稱只留第一個（Go 欄位與變數、Java 欄位、C 全域）；TS 裝飾器之間有註解時路由消失；2 萬個加裝飾器的方法 TS 28 秒、Python 49 秒 |
 | 呼叫、頻道、用法 | Clojure 5000 層巢狀卡死；3 萬段 JS 方法鏈卡死；Go 反引號與 Python 前綴字串的路由遺失；`"user:" + id` 被記成頻道 `user:`；Go 大量遮蔽綁定 39 秒 |
-| 共用走訪與作用域 | 每個節點掃整個作用域堆疊（3 萬段鏈 59 秒→4 秒）；同一作用域大量名稱平方時間（6 萬行 39 秒→9 秒）；深層 JSON 180 秒→0.5 秒；YAML 超過 256 個巢狀鍵遺失資料；C++／Java／TS 深泛型與深層 YAML 的用法分類平方以上（Java 31 秒→0.5 秒） |
+| 共用走訪與作用域 | 每個節點掃整個作用域堆疊（3 萬段鏈 59 秒→4 秒）；同一作用域大量名稱平方時間（6 萬行 39 秒→9 秒）；深層 JSON 180 秒→0.5 秒；YAML 超過 256 個巢狀鍵遺失資料；C++／Java／TS 深泛型與深層 YAML 的用法分類平方以上（Java 31 秒→0.5 秒）。**後續（2026-11-22 上游同步時修正）**：該修正的祖先堆疊 climb 停在已定案的層時沒有記住沿途各層，Kotlin 深巢狀仍是平方（上游新測試 `complexity_usage_classifiers_on_deep_nesting_are_linear` 比值 3.96→2.00），見 `docs/records/upstream-triage-2026-11-22.md` |
 | C/C++ LSP | 深命名空間 stack overflow；循環繼承成員查找卡死；未知作用域 `X::f()` 以 0.90 信心綁到無關自由函式 |
 | Java／Go LSP | 巢狀裸區塊與長 `+` 鏈指數時間；深泛型、深巢狀類別、Go 長運算式 stack overflow；Go 巢狀閉包指數時間；遮蔽欄位的區域變數被綁到欄位型別 |
 | Python LSP | 兩行遞迴 lambda 70 秒、21 GB；walrus、括號、深註解型別 stack overflow；`elif` 之後的 `else` 未解析；`list[A] \| None` 回傳型別失效 |

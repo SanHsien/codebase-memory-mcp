@@ -295,6 +295,22 @@ static TSTreeCursor *reset_occurrence_cursor(WalkState *state, TSNode node) {
     return state->occurrence_cursor;
 }
 
+/* Grammars with few fields let a classifier climb to the root from every identifier,
+ * so nesting d levels deep costs d per identifier. A climb that reaches the root
+ * undecided settles every node on its way for all nodes below them: a level's answer
+ * depends only on the path through it, and a node with any extent lies in one child of
+ * its parent. The next climb stops where it meets that path: a node no deeper than the
+ * settled one and covering it is the settled one or above it. (Upstream d5ff4229; the
+ * fork applies it to the cursor paths below, the ancestor-stack paths need no memo.) */
+static bool occurrence_climb_settled(const CBMOccurrenceClimb *climb, TSNode current,
+                                     uint32_t depth) {
+    return climb && depth <= climb->depth && node_contains(current, climb->node);
+}
+
+static CBMOccurrenceClimb *occurrence_climb_for(TSNode node, CBMOccurrenceClimb *climb) {
+    return ts_node_end_byte(node) > ts_node_start_byte(node) ? climb : NULL;
+}
+
 static bool occurrence_parent(TSTreeCursor *cursor, TSNode current, TSNode *parent,
                               const char **field) {
     if (cursor) {
@@ -1199,7 +1215,25 @@ typedef struct {
     int32_t next_label;
     int32_t next_bind;
     int32_t next_write;
+    /* A binding / write climb from a node at or below this level already went from
+     * this level's parent edge to the root undecided; the next one stops here (the
+     * upstream d5ff4229 climb memo, on the stack). Reset when the level is replaced. */
+    bool bind_settled;
+    bool write_settled;
 } UsageAncestor;
+
+/* After a climb from the stack top reached the root undecided, or met a level an
+ * earlier climb settled: every level on the way is settled. Stops at the first level
+ * already settled, so each level is marked once while it stays on the stack. */
+static void usage_ancestors_settle(UsageAncestor *items, int32_t top, bool write) {
+    for (int32_t i = top; i >= 1; i--) {
+        bool *flag = write ? &items[i].write_settled : &items[i].bind_settled;
+        if (*flag) {
+            break;
+        }
+        *flag = true;
+    }
+}
 
 struct CBMUsageAncestors {
     UsageAncestor *items;
@@ -1286,7 +1320,8 @@ static void usage_ancestors_sync(WalkState *state, TSNode node) {
     if (a->linked > keep) {
         a->linked = keep;
     }
-    a->items[keep] = (UsageAncestor){node, ts_tree_cursor_current_field_id(cursor), -1, -1, -1};
+    a->items[keep] =
+        (UsageAncestor){node, ts_tree_cursor_current_field_id(cursor), -1, -1, -1, false, false};
     a->count = keep + 1;
 }
 
@@ -1488,6 +1523,10 @@ static bool is_binding_occurrence(CBMExtractCtx *ctx, TSNode node, const CBMLang
     if (ancestors) {
         for (int32_t level = ancestors->items[ancestors->count - 1].next_bind; level >= 0;
              level = ancestors->items[level - 1].next_bind) {
+            if (ancestors->items[level].bind_settled) {
+                usage_ancestors_settle(ancestors->items, ancestors->count - 1, false);
+                return false;
+            }
             int verdict =
                 binding_climb_step(ctx, spec, occurrence, node, ancestors->items[level - 1].node,
                                    usage_ancestor_field(ancestors, level));
@@ -1495,22 +1534,36 @@ static bool is_binding_occurrence(CBMExtractCtx *ctx, TSNode node, const CBMLang
                 return verdict != 0;
             }
         }
+        usage_ancestors_settle(ancestors->items, ancestors->count - 1, false);
         return false;
     }
 
     TSNode current = node;
     TSTreeCursor *cursor = reset_occurrence_cursor(state, node);
+    CBMOccurrenceClimb *climb = cursor ? occurrence_climb_for(node, &state->binding_climb) : NULL;
+    uint32_t depth = cursor ? state->walk_depth : 0;
+    TSNode first_parent = {0};
     while (!ts_node_is_null(current)) {
         TSNode parent;
         const char *field;
+        if (occurrence_climb_settled(climb, current, depth)) {
+            break;
+        }
         if (!occurrence_parent(cursor, current, &parent, &field)) {
             break;
+        }
+        depth--;
+        if (ts_node_is_null(first_parent)) {
+            first_parent = parent;
         }
         int verdict = binding_climb_step(ctx, spec, occurrence, node, parent, field);
         if (verdict >= 0) {
             return verdict != 0;
         }
         current = parent;
+    }
+    if (climb && !ts_node_is_null(first_parent)) {
+        *climb = (CBMOccurrenceClimb){first_parent, state->walk_depth - 1};
     }
     return false;
 }
@@ -1560,6 +1613,10 @@ static bool is_write_occurrence(CBMExtractCtx *ctx, TSNode node, const CBMLangSp
     if (ancestors) {
         for (int32_t level = ancestors->items[ancestors->count - 1].next_write; level >= 0;
              level = ancestors->items[level - 1].next_write) {
+            if (ancestors->items[level].write_settled) {
+                usage_ancestors_settle(ancestors->items, ancestors->count - 1, true);
+                return false;
+            }
             int verdict =
                 write_climb_step(ctx, spec, occurrence, node, ancestors->items[level - 1].node,
                                  usage_ancestor_field(ancestors, level));
@@ -1567,22 +1624,36 @@ static bool is_write_occurrence(CBMExtractCtx *ctx, TSNode node, const CBMLangSp
                 return verdict != 0;
             }
         }
+        usage_ancestors_settle(ancestors->items, ancestors->count - 1, true);
         return false;
     }
 
     TSNode current = node;
     TSTreeCursor *cursor = reset_occurrence_cursor(state, node);
+    CBMOccurrenceClimb *climb = cursor ? occurrence_climb_for(node, &state->write_climb) : NULL;
+    uint32_t depth = cursor ? state->walk_depth : 0;
+    TSNode first_parent = {0};
     while (!ts_node_is_null(current)) {
         TSNode parent;
         const char *field;
+        if (occurrence_climb_settled(climb, current, depth)) {
+            break;
+        }
         if (!occurrence_parent(cursor, current, &parent, &field)) {
             break;
+        }
+        depth--;
+        if (ts_node_is_null(first_parent)) {
+            first_parent = parent;
         }
         int verdict = write_climb_step(ctx, spec, occurrence, node, parent, field);
         if (verdict >= 0) {
             return verdict != 0;
         }
         current = parent;
+    }
+    if (climb && !ts_node_is_null(first_parent)) {
+        *climb = (CBMOccurrenceClimb){first_parent, state->walk_depth - 1};
     }
     return false;
 }
@@ -1635,17 +1706,26 @@ static bool is_call_argument_label_walk(CBMExtractCtx *ctx, const CBMLangSpec *s
     TSTreeCursor *cursor = reset_occurrence_cursor(state, node);
     if (!cursor)
         return is_call_argument_label(node);
+    CBMOccurrenceClimb *climb = occurrence_climb_for(node, &state->label_climb);
+    uint32_t depth = state->walk_depth;
+    TSNode first_parent = {0};
     TSNode current = node;
     while (!ts_node_is_null(current)) {
         TSNode parent;
         const char *field;
-        if (!occurrence_parent(cursor, current, &parent, &field))
-            return false;
+        if (occurrence_climb_settled(climb, current, depth) ||
+            !occurrence_parent(cursor, current, &parent, &field))
+            break;
+        depth--;
+        if (ts_node_is_null(first_parent))
+            first_parent = parent;
         int verdict = label_climb_step(parent, field);
         if (verdict >= 0)
             return verdict == 1;
         current = parent;
     }
+    if (climb && !ts_node_is_null(first_parent))
+        *climb = (CBMOccurrenceClimb){first_parent, state->walk_depth - 1};
     return false;
 }
 
