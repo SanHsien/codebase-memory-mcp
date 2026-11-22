@@ -19,6 +19,13 @@
  *    fremden Origin lehnt er ab. Ihn auf die Serveradresse umzuschreiben waere
  *    dasselbe Ergebnis mit einer Luege mehr im Kopf.
  *
+ * Der Proxy ist selbst ein Loopback-Server und prueft deshalb vor dem
+ * Weiterreichen dasselbe, was der C-Server prueft: der Host-Kopf der Anfrage
+ * muss genau diese Proxy-Adresse mit dem Proxy-Port nennen (sonst DNS-Rebinding),
+ * und ein gesetzter Origin muss derselbe Proxy sein. Erst danach werden Host
+ * und Origin fuer den Upstream umgeschrieben. Der Rumpf ist auf
+ * MAX_BODY_BYTES begrenzt.
+ *
  * Im Betrieb gibt es diesen Proxy nicht: dort liefert der C-Server die Assets
  * selbst aus und alles ist same-origin. Der Proxy ist
  * der Ersatz dafuer im Beweislauf, und der Unterschied ist genau ein Ursprung.
@@ -55,13 +62,51 @@ function safeJoin(root, urlPath) {
     return candidate.startsWith(resolve(root)) ? candidate : null;
 }
 
-function readBody(req) {
+/** Groesster Anfragerumpf, den der Proxy puffert (/rpc und /api sind kleine JSON-Anfragen). */
+export const MAX_BODY_BYTES = 1024 * 1024;
+
+export class BodyTooLargeError extends Error {}
+
+function readBody(req, maxBytes) {
     return new Promise((resolveBody, reject) => {
+        const declared = Number(req.headers['content-length']);
+        if (Number.isFinite(declared) && declared > maxBytes) {
+            reject(new BodyTooLargeError('request body too large'));
+            return;
+        }
         const chunks = [];
-        req.on('data', (chunk) => chunks.push(chunk));
+        let size = 0;
+        let failed = false;
+        req.on('data', (chunk) => {
+            if (failed) {
+                return;
+            }
+            size += chunk.length;
+            if (size > maxBytes) {
+                failed = true;
+                chunks.length = 0;
+                reject(new BodyTooLargeError('request body too large'));
+                return;
+            }
+            chunks.push(chunk);
+        });
         req.on('end', () => resolveBody(Buffer.concat(chunks)));
         req.on('error', reject);
     });
+}
+
+/**
+ * Nennt der Host-Kopf diesen Proxy selbst, und ist ein gesetzter Origin derselbe Proxy?
+ * Anfragen ohne Origin (Adresszeile, curl) bleiben erlaubt.
+ */
+export function isOwnRequest(headers, port) {
+    const own = new Set([`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`]);
+    const host = String(headers.host ?? '').trim().toLowerCase();
+    if (!own.has(host)) {
+        return false;
+    }
+    const origin = headers.origin;
+    return origin === undefined || [...own].some((h) => `http://${h}` === String(origin).trim().toLowerCase());
 }
 
 /**
@@ -70,8 +115,9 @@ function readBody(req) {
  * @param {{distDir: string, upstreamPort: number, port: number}} options
  * @returns {Promise<{port: number, log: {apiRoutes: Record<string, number>, rpcTools: Record<string, number>, errors: string[]}, close: () => Promise<void>}>}
  */
-export async function startStaticProxy({ distDir, upstreamPort, port }) {
+export async function startStaticProxy({ distDir, upstreamPort, port, maxBodyBytes = MAX_BODY_BYTES }) {
     const log = { apiRoutes: {}, rpcTools: {}, errors: [] };
+    let ownPort = port;
 
     const forward = async (req, res, body) => {
         const route = req.url.split('?')[0];
@@ -121,12 +167,22 @@ export async function startStaticProxy({ distDir, upstreamPort, port }) {
     };
 
     const server = http.createServer((req, res) => {
+        if (!isOwnRequest(req.headers, ownPort)) {
+            res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+            res.end('forbidden: request is not from this local proxy');
+            return;
+        }
         const route = (req.url ?? '/').split('?')[0];
         if (route === '/rpc' || route.startsWith('/api')) {
-            readBody(req)
+            readBody(req, maxBodyBytes)
                 .then((body) => forward(req, res, body))
                 .catch((error) => {
                     log.errors.push(String(error));
+                    if (error instanceof BodyTooLargeError) {
+                        res.writeHead(413, { 'Content-Type': 'text/plain; charset=utf-8', Connection: 'close' });
+                        res.end('request body too large');
+                        return;
+                    }
                     res.writeHead(500);
                     res.end();
                 });
@@ -161,9 +217,10 @@ export async function startStaticProxy({ distDir, upstreamPort, port }) {
         server.once('error', fail);
         server.listen(port, '127.0.0.1', ready);
     });
+    ownPort = server.address().port;
 
     return {
-        port,
+        port: ownPort,
         log,
         close: () =>
             new Promise((done) => {
