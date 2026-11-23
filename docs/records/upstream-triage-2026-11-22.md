@@ -129,7 +129,7 @@ Windows 11、MSYS2 CLANG64，ASan＋UBSan test-runner（`TEST_SEAMS=1`）。依 
 
 - `make -f Makefile.cbm lint-format lint-no-suppress`：exit 0（`extract_usages.c` 一行依 clang-format 斷行，在測試之後，只改空白）。
 - `scripts/audit-license-provenance.py`：`PROVENANCE AUDIT PASSED`。
-- `tools/dev_check.ps1`：WINDOWS DEV CHECK GREEN；`tools/check_divergence.py`：92 對 92。
+- `tools/dev_check.ps1`：rebase 到 origin 45e1c697（graph-ui proxy 修正）後，第一次跑 `check_divergence` 失敗（93 個分岔檔、登記 92，缺 `graph-ui/tools/lib/static-proxy.mjs`）；補登記後重跑 exit 0、WINDOWS DEV CHECK GREEN，`tools/check_divergence.py`：93 對 93。（rebase 之前的 92 對 92 已不是現況。）
 - `tools/check_upstream_updates.py --strict`：exit 0（`monitored` 33 筆無漂移）。
 
 ## 未涵蓋範圍

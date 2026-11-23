@@ -301,7 +301,8 @@ static TSTreeCursor *reset_occurrence_cursor(WalkState *state, TSNode node) {
  * depends only on the path through it, and a node with any extent lies in one child of
  * its parent. The next climb stops where it meets that path: a node no deeper than the
  * settled one and covering it is the settled one or above it. (Upstream d5ff4229; the
- * fork applies it to the cursor paths below, the ancestor-stack paths need no memo.) */
+ * fork applies it to the cursor paths below; the ancestor-stack paths keep the same
+ * decision as bind_settled / write_settled flags on the stack levels.) */
 static bool occurrence_climb_settled(const CBMOccurrenceClimb *climb, TSNode current,
                                      uint32_t depth) {
     return climb && depth <= climb->depth && node_contains(current, climb->node);
