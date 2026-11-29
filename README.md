@@ -63,3 +63,7 @@ pwsh -NoProfile -File tools\bootstrap_dev.ps1
 ## 授權
 
 MIT，見 [`LICENSE`](LICENSE)。保留上游作者署名，見 [`NOTICE.md`](NOTICE.md)。
+
+---
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/SanHsien)
