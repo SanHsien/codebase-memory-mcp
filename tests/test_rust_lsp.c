@@ -6803,14 +6803,14 @@ TEST(rustlsp_deep_nested_generic_return_type_bounded) {
     ASSERT_NOT_NULL(src);
     char *p = deep;
     for (int i = 0; i < DEPTH; i++) {
-        p += sprintf(p, "%s", open);
+        p += snprintf(p, cap - (size_t)(p - deep), "%s", open);
     }
-    p += sprintf(p, "u8");
+    p += snprintf(p, cap - (size_t)(p - deep), "u8");
     for (int i = 0; i < DEPTH; i++) {
-        p += sprintf(p, "%s", close);
+        p += snprintf(p, cap - (size_t)(p - deep), "%s", close);
     }
-    sprintf(src, "fn f() -> %s { todo!() }\nfn run() { let s = util::make(); let _ = s.len(); }\n",
-            deep);
+    snprintf(src, cap + 128, "fn f() -> %s { todo!() }\nfn run() { let s = util::make(); let _ = s.len(); }\n",
+             deep);
     CBMArena a;
     cbm_arena_init(&a);
     CBMRustLSPDef defs[1];
@@ -6914,11 +6914,11 @@ TEST(rustlsp_rustdoc_deep_nested_type_bounded) {
     ASSERT_NOT_NULL(out);
     char *p = out;
     for (int i = 0; i < DEPTH; i++) {
-        p += sprintf(p, "%s", open);
+        p += snprintf(p, cap - (size_t)(p - out), "%s", open);
     }
-    p += sprintf(p, "%s", leaf);
+    p += snprintf(p, cap - (size_t)(p - out), "%s", leaf);
     for (int i = 0; i < DEPTH; i++) {
-        p += sprintf(p, "%s", close);
+        p += snprintf(p, cap - (size_t)(p - out), "%s", close);
     }
     size_t jcap = cap + 512;
     char *json = (char *)malloc(jcap);
