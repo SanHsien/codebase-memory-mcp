@@ -13,7 +13,9 @@ name: Cache warm
 
 on:
   schedule:
-    - cron: '17 2 * * *'
+    # Fork: weekly instead of nightly. GitHub suspended Actions on this fork on
+    # 2026-12-12 for usage scale; this job's two macOS legs were the main cost.
+    - cron: '17 2 * * 0'
   workflow_dispatch: {}
 
 permissions:

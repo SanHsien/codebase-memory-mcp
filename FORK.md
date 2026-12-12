@@ -25,3 +25,7 @@ cd codebase-memory-mcp
 gh repo set-default SanHsien/codebase-memory-mcp
 pwsh -NoProfile -File tools\bootstrap_dev.ps1
 ```
+
+## Actions 用量
+
+- 2026-12-12：GitHub 以「scale of GitHub Actions usage」停用本 fork 的 workflow。`cache-warm.yml` 每天在 2 個 macOS、ARM 與 Windows runner 建置，是主要用量（macOS 計費倍數高），改為每週日一次；其他排程原本就是每週或每月，維持不變。與上游同步時保留這個 cron。
