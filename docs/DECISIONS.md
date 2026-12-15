@@ -24,3 +24,7 @@
 ## 2026-12-09：Scorecard「Vulnerabilities」告警 #33（PYSEC-2026-1845）
 
 OSV 指出 `pytest` 在 9.0.3 以前的暫存目錄處理有弱點（CVE-2025-71176）。`requirements-dev.txt` 原寫 `pytest>=9`，下限落在受影響範圍內，掃描器照下限判定。下限改為 `pytest>=9.0.3`（本機實際裝的是 9.2.0，只在開發期跑 `tools/tests`）。驗證：`tools\dev_check.ps1` 通過。Dependabot 告警在這個 repo 已是 0，這條只靠 Scorecard 下次掃描自動關閉。
+
+## 2026-12-15：`main` 上 DCO 紅燈（`b5835d36`）與補救
+
+`scripts/check-dco.sh` 只檢查「這次 push 的新 commit」，要求每個非 merge、非 bot 的 commit 帶與作者 email 相符的 `Signed-off-by`。`main` 上有五個 commit 沒簽：`edc5bd80`、`4b55fde6`、`5bc97902`、`afafd0df`（11-29，紅）、`b5835d36`（12-13，紅）。後兩個是 README 的 Ko-fi／ECPay 徽章，作者名是 `San-Hsien`（另一個提交身分，非 `git commit -s` 流程）。`main` 已推送，不重寫歷史（不 force-push）；腳本與 `CONTRIBUTING.md` 沒有 remediation commit 或豁免清單的機制，唯一出口是：之後每個 commit 都加 `-s`，下一次 push 的範圍只含新 commit，DCO 即回綠。本節所在的 commit 起一律 `-s`；README 徽章這類零碎編輯也要走同一條規則，不要用 `git commit` 無旗標或網頁編輯。
