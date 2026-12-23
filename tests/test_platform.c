@@ -1621,7 +1621,28 @@ TEST(utf8_prefix_len_never_splits_a_character) {
     PASS();
 }
 
+#ifdef _WIN32
+/* The suites run on the main thread, whose stack main() commits up front
+ * (tf_commit_main_stack in test_main.c): only the last 64 KiB and the guard
+ * page may still be missing. Without that, Windows has committed little more
+ * than the pages used so far. */
+TEST(platform_windows_runner_main_stack_is_committed) {
+    const NT_TIB *tib = (const NT_TIB *)NtCurrentTeb();
+    MEMORY_BASIC_INFORMATION info;
+    ASSERT_TRUE(VirtualQuery((LPCVOID)tib->StackLimit, &info, sizeof(info)) != 0);
+    uintptr_t reserved_low = (uintptr_t)info.AllocationBase;
+    uintptr_t committed_low = (uintptr_t)tib->StackLimit;
+    ASSERT_TRUE(committed_low >= reserved_low);
+    ASSERT_TRUE(committed_low - reserved_low <= (uintptr_t)128 * 1024);
+    ASSERT_TRUE((uintptr_t)tib->StackBase - reserved_low >= (uintptr_t)1024 * 1024);
+    PASS();
+}
+#endif
+
 SUITE(platform) {
+#ifdef _WIN32
+    RUN_TEST(platform_windows_runner_main_stack_is_committed);
+#endif
 #ifdef _WIN32
     RUN_TEST(platform_replace_file_retries_while_a_scanner_holds_the_destination);
 #endif
