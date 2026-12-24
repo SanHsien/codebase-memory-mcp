@@ -23,6 +23,7 @@
 #include "../cbm.h"
 #include "../helpers.h"
 #include "../../../src/foundation/hash_table.h"
+#include "../../../src/foundation/mem_core.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -4419,7 +4420,7 @@ static void php_lsp_collect_class_fields(PHPLSPContext *ctx, CBMTypeRegistry *re
     /* Growable stack: a fixed 256-entry array silently dropped every class
      * after the 256th node of a wide file. */
     int stack_cap = 256;
-    TSNode *stack = (TSNode *)malloc((size_t)stack_cap * sizeof(TSNode));
+    TSNode *stack = (TSNode *)cbm_alloc(CBM_MEM_CLASS_RESOLVE, (size_t)stack_cap * sizeof(TSNode));
     if (!stack)
         return;
     /* The index lives in the call's arena, not on this stack frame: ctx keeps
@@ -4452,7 +4453,8 @@ static void php_lsp_collect_class_fields(PHPLSPContext *ctx, CBMTypeRegistry *re
                 int new_cap = stack_cap;
                 while (top + (int)nc > new_cap)
                     new_cap *= 2;
-                TSNode *grown = (TSNode *)realloc(stack, (size_t)new_cap * sizeof(TSNode));
+                TSNode *grown = (TSNode *)cbm_realloc(CBM_MEM_CLASS_RESOLVE, stack,
+                                                      (size_t)new_cap * sizeof(TSNode));
                 if (!grown)
                     continue; /* OOM: skip this node's children, keep what we have */
                 stack = grown;
@@ -4470,7 +4472,7 @@ static void php_lsp_collect_class_fields(PHPLSPContext *ctx, CBMTypeRegistry *re
             ts_tree_cursor_delete(&cur);
         }
     }
-    free(stack);
+    cbm_free(CBM_MEM_CLASS_RESOLVE, stack);
     if (trait_index) {
         php_trait_index_free(trait_index);
     }

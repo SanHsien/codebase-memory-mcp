@@ -7,6 +7,7 @@
 #include "lang_specs.h"       // CBMLangSpec, cbm_lang_spec, CBM_LANG_*
 #include "tree_sitter/api.h"  // TSNode, TSTreeCursor, ts_tree_cursor_*, ts_node_*
 #include "foundation/constants.h"
+#include "foundation/mem_core.h"
 #include "foundation/compat.h" // cbm_thread_cpu_time_ns
 #include <stdlib.h>
 
@@ -1958,7 +1959,7 @@ static bool yaml_grow(void **items, int *cap, int needed, size_t elem) {
     while (new_cap < needed) {
         new_cap *= PAIR_LEN;
     }
-    void *grown = realloc(*items, (size_t)new_cap * elem);
+    void *grown = cbm_realloc(CBM_MEM_CLASS_EXTRACT, *items, (size_t)new_cap * elem);
     if (!grown) {
         return false;
     }
@@ -2131,20 +2132,20 @@ static void walk_yaml_mapping(CBMExtractCtx *ctx, TSNode root) {
                 max_keys = w.leaves[l].nkeys;
             }
         }
-        const char **scratch =
-            (const char **)malloc(((size_t)max_keys + SKIP_ONE) * sizeof(*scratch));
+        const char **scratch = (const char **)cbm_alloc(
+            CBM_MEM_CLASS_EXTRACT, ((size_t)max_keys + SKIP_ONE) * sizeof(*scratch));
         if (scratch) {
             for (int m = 0; m < w.map_count; m++) {
                 for (int l = w.maps[m].leaf_begin; l < w.maps[m].leaf_end; l++) {
                     yaml_emit_leaf(ctx, &w.leaves[l], w.maps[m].depth, scratch);
                 }
             }
-            free((void *)scratch);
+            cbm_free(CBM_MEM_CLASS_EXTRACT, (void *)scratch);
         }
     }
-    free(w.frames);
-    free(w.leaves);
-    free(w.maps);
+    cbm_free(CBM_MEM_CLASS_EXTRACT, w.frames);
+    cbm_free(CBM_MEM_CLASS_EXTRACT, w.leaves);
+    cbm_free(CBM_MEM_CLASS_EXTRACT, w.maps);
 }
 
 /* ── Infrastructure binding extraction ─────────────────────────────

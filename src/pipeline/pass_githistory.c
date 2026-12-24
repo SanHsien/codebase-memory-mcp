@@ -20,6 +20,7 @@ enum { GH_RING = 4, GH_RING_MASK = 3, GH_INIT_CAP = 16, GH_MIN_COMMITS = 3, GH_M
 #include "graph_buffer/graph_buffer.h"
 #include "foundation/hash_table.h"
 #include "foundation/log.h"
+#include "foundation/mem_core.h"
 #include "foundation/platform.h"
 #include "foundation/compat.h"
 #include "foundation/compat_fs.h"
@@ -191,8 +192,8 @@ static int parse_git_log(const char *repo_path, commit_t **out, int *out_count) 
 /* Callback to free hash table entries. */
 static void free_counter(const char *key, void *val, void *ud) {
     (void)ud;
-    safe_str_free(&key);
-    free(val);
+    cbm_free(CBM_MEM_CLASS_OTHER, (void *)key);
+    cbm_free(CBM_MEM_CLASS_OTHER, val);
 }
 
 /* ── Standalone coupling computation (testable) ──────────────────── */
@@ -274,9 +275,10 @@ int cbm_compute_change_coupling(const cbm_commit_files_t *commits, int commit_co
             if (val) {
                 (*val)++;
             } else {
-                int *nv = malloc(sizeof(int));
+                int *nv = cbm_alloc(CBM_MEM_CLASS_OTHER, sizeof(int));
                 *nv = SKIP_ONE;
-                cbm_ht_set(file_counts, strdup(commits[c].files[i]), nv);
+                cbm_ht_set(file_counts, cbm_mem_strdup(CBM_MEM_CLASS_OTHER, commits[c].files[i]),
+                           nv);
             }
         }
 
@@ -292,7 +294,7 @@ int cbm_compute_change_coupling(const cbm_commit_files_t *commits, int commit_co
                 size_t la = strlen(a);
                 size_t lb = strlen(b);
                 size_t pk_len = la + SKIP_ONE + lb + SKIP_ONE;
-                char *pk = malloc(pk_len);
+                char *pk = cbm_alloc(CBM_MEM_CLASS_OTHER, pk_len);
                 if (!pk) {
                     continue;
                 }
@@ -307,18 +309,18 @@ int cbm_compute_change_coupling(const cbm_commit_files_t *commits, int commit_co
                     if (ts && commits[c].timestamp > *ts) {
                         *ts = commits[c].timestamp;
                     }
-                    free(pk);
+                    cbm_free(CBM_MEM_CLASS_OTHER, pk);
                 } else {
-                    int *nv = malloc(sizeof(int));
+                    int *nv = cbm_alloc(CBM_MEM_CLASS_OTHER, sizeof(int));
                     /* pair_counts takes ownership of pk; pair_timestamps
                      * needs its own copy. */
-                    char *pk2 = malloc(pk_len);
-                    long long *nts = malloc(sizeof(long long));
+                    char *pk2 = cbm_alloc(CBM_MEM_CLASS_OTHER, pk_len);
+                    long long *nts = cbm_alloc(CBM_MEM_CLASS_OTHER, sizeof(long long));
                     if (!nv || !pk2 || !nts) {
-                        free(nv);
-                        free(pk2);
-                        free(nts);
-                        free(pk);
+                        cbm_free(CBM_MEM_CLASS_OTHER, nv);
+                        cbm_free(CBM_MEM_CLASS_OTHER, pk2);
+                        cbm_free(CBM_MEM_CLASS_OTHER, nts);
+                        cbm_free(CBM_MEM_CLASS_OTHER, pk);
                         continue;
                     }
                     *nv = SKIP_ONE;
@@ -376,7 +378,8 @@ int cbm_pipeline_githistory_compute(const char *repo_path, cbm_githistory_result
     result->commit_count = commit_count;
 
     /* Convert to testable format */
-    cbm_commit_files_t *cf = calloc((size_t)commit_count, sizeof(cbm_commit_files_t));
+    cbm_commit_files_t *cf =
+        cbm_calloc(CBM_MEM_CLASS_OTHER, (size_t)commit_count * sizeof(cbm_commit_files_t));
     if (!cf) {
         for (int c = 0; c < commit_count; c++) {
             commit_free(&commits[c]);
@@ -420,10 +423,10 @@ int cbm_pipeline_githistory_compute(const char *repo_path, cbm_githistory_result
                      * the previous unchecked malloc dereferenced NULL on
                      * allocation failure, and a failed strdup would have
                      * leaked the cell. */
-                    int *nidx = malloc(sizeof(int));
-                    char *key = nidx ? strdup(fp) : NULL;
+                    int *nidx = cbm_alloc(CBM_MEM_CLASS_OTHER, sizeof(int));
+                    char *key = nidx ? cbm_mem_strdup(CBM_MEM_CLASS_OTHER, fp) : NULL;
                     if (!nidx || !key) {
-                        free(nidx);
+                        cbm_free(CBM_MEM_CLASS_OTHER, nidx);
                         continue;
                     }
                     int new_idx = ft_count++;
@@ -442,7 +445,7 @@ int cbm_pipeline_githistory_compute(const char *repo_path, cbm_githistory_result
         result->file_temporal_count = ft_count;
     }
 
-    free(cf);
+    cbm_free(CBM_MEM_CLASS_OTHER, cf);
     for (int c = 0; c < commit_count; c++) {
         commit_free(&commits[c]);
     }

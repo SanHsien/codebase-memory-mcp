@@ -28,3 +28,10 @@ OSV 指出 `pytest` 在 9.0.3 以前的暫存目錄處理有弱點（CVE-2025-71
 ## 2026-12-15：`main` 上 DCO 紅燈（`b5835d36`）與補救
 
 `scripts/check-dco.sh` 只檢查「這次 push 的新 commit」，要求每個非 merge、非 bot 的 commit 帶與作者 email 相符的 `Signed-off-by`。`main` 上有五個 commit 沒簽：`edc5bd80`、`4b55fde6`、`5bc97902`、`afafd0df`（11-29，紅）、`b5835d36`（12-13，紅）。後兩個是 README 的 Ko-fi／ECPay 徽章，作者名是 `San-Hsien`（另一個提交身分，非 `git commit -s` 流程）。`main` 已推送，不重寫歷史（不 force-push）；腳本與 `CONTRIBUTING.md` 沒有 remediation commit 或豁免清單的機制，唯一出口是：之後每個 commit 都加 `-s`，下一次 push 的範圍只含新 commit，DCO 即回綠。本節所在的 commit 起一律 `-s`；README 徽章這類零碎編輯也要走同一條規則，不要用 `git commit` 無旗標或網頁編輯。
+
+## 2026-12-25：graph-ui 相依告警與記憶體基準
+
+- `graph-ui`：`vite` 6.4.6、`semver` 7.8.6／6.3.2、`jsdom` 31.3.0；`npm audit` 為 0。取代 Dependabot PR 6、7。
+- C：本 fork 改過的三個檔案原本用 `malloc`／`free`，改用 `mem_core` 的分類配置函式；`scripts/memory-core-baseline.txt` 依實際值調低。行為不變。
+- 驗證：`mem`、`php_lsp`、`extraction`、`pipeline` 四組 C 測試、`lint-format`、`lint-no-suppress`；前端正式建置與 `src/architecture`、`src/browser-ai`、`src/provider`、`tools` 的測試。本機剩 3 項失敗與改動無關：2 項要建立符號連結的權限，1 項的 `bash` 是 WSL。
+- 本機跑 C 測試：用 `powershell.exe`（5.1）執行 `scripts/ci/new-protected-temp-root.ps1`，把 `TMP`、`TEMP`、`TMPDIR`、`CBM_CI_TEMP_ROOT` 設成它印出的路徑，再直接跑 `build/c/test-runner <組名>`。不要用 `timeout` 包住：混用兩套 MSYS 會讓測試程式建不出隔離環境。
