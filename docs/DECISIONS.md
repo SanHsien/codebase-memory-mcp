@@ -35,3 +35,9 @@ OSV 指出 `pytest` 在 9.0.3 以前的暫存目錄處理有弱點（CVE-2025-71
 - C：本 fork 改過的三個檔案原本用 `malloc`／`free`，改用 `mem_core` 的分類配置函式；`scripts/memory-core-baseline.txt` 依實際值調低。行為不變。
 - 驗證：`mem`、`php_lsp`、`extraction`、`pipeline` 四組 C 測試、`lint-format`、`lint-no-suppress`；前端正式建置與 `src/architecture`、`src/browser-ai`、`src/provider`、`tools` 的測試。本機剩 3 項失敗與改動無關：2 項要建立符號連結的權限，1 項的 `bash` 是 WSL。
 - 本機跑 C 測試：用 `powershell.exe`（5.1）執行 `scripts/ci/new-protected-temp-root.ps1`，把 `TMP`、`TEMP`、`TMPDIR`、`CBM_CI_TEMP_ROOT` 設成它印出的路徑，再直接跑 `build/c/test-runner <組名>`。不要用 `timeout` 包住：混用兩套 MSYS 會讓測試程式建不出隔離環境。
+
+## 2026-12-25：重新停用上游 workflow；同步 v0.13.0 的評估
+
+- 2026 年秋天決定停用的上游 workflow 又全部變成啟用。已重新停用 `nightly-soak`、`stale`、`pages`、`release`、`issue-labeler`、`label-actions`、`pr-acknowledgement`。`scorecard` 與每週一次的 `cache-warm` 保留啟用。
+- Scorecard 的 SASTID 提示（#34）以「不修正」結案：它計算 PR 上的 SAST 次數，本 fork 直接推 `main`，而 `CodeQL SAST` 每次推送都會跑。
+- 上游 v0.13.0（自 `1111d9a` 起 494 筆提交）三方合併後有 11 個檔案衝突，主要在 `extract_defs.c`、`extract_usages.c`、`extract_calls.c`、`java_lsp.c`、`php_lsp.c`、`store.c` 的本 fork 效能修正。還沒同步；要逐段合併並重跑完整 C 測試。重現衝突清單：`git merge-tree --write-tree --merge-base=1111d9a9e --name-only origin/main v0.13.0`。
