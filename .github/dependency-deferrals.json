@@ -1,8 +1,12 @@
 {
   "deferrals": {
     "ruff": {
-      "deferredLatest": "0.17.6",
-      "reason": "The development gate runs ruff only with --select E9,F (tools/dev_check.ps1). 2026-11-21: ruff 0.17.6 (latest on PyPI) passes that rule set and the full dev gate (45 tests); the 0.17.4-0.17.6 notes change only F601/F602 performance, the F823 false negative and F841's __traceback_hide__ exemption. The declared floor stays at the lowest version tested. Re-evaluate when a newer ruff is released."
+      "deferredLatest": "0.17.8",
+      "reason": "The development gate runs ruff only with --select E9,F (tools/dev_check.ps1). 2026-12-26: ruff 0.17.8 (latest on PyPI) passes that rule set on tools/. The declared floor stays at the lowest version tested. Re-evaluate when a newer ruff is released."
+    },
+    "pytest": {
+      "deferredLatest": "9.2.0",
+      "reason": "requirements-dev.txt is a floor, not a pin: 9.0.3 is the first version without PYSEC-2026-1845, and CI installs the latest matching release. 2026-12-26: the full dev gate passes on 9.2.0. Raise the floor only when a test needs a newer feature or a newer advisory lands."
     }
   },
   "notes": "Record deferred dependency version bumps here when keeping an existing major/minor line is intentional."
