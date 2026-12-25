@@ -41,3 +41,7 @@ OSV 指出 `pytest` 在 9.0.3 以前的暫存目錄處理有弱點（CVE-2025-71
 - 2026 年秋天決定停用的上游 workflow 又全部變成啟用。已重新停用 `nightly-soak`、`stale`、`pages`、`release`、`issue-labeler`、`label-actions`、`pr-acknowledgement`。`scorecard` 與每週一次的 `cache-warm` 保留啟用。
 - Scorecard 的 SASTID 提示（#34）以「不修正」結案：它計算 PR 上的 SAST 次數，本 fork 直接推 `main`，而 `CodeQL SAST` 每次推送都會跑。
 - 上游 v0.13.0（自 `1111d9a` 起 494 筆提交）三方合併後有 11 個檔案衝突，主要在 `extract_defs.c`、`extract_usages.c`、`extract_calls.c`、`java_lsp.c`、`php_lsp.c`、`store.c` 的本 fork 效能修正。還沒同步；要逐段合併並重跑完整 C 測試。重現衝突清單：`git merge-tree --write-tree --merge-base=1111d9a9e --name-only origin/main v0.13.0`。
+
+## 2026-12-25：`cache-warm` 不再預熱 macOS
+
+本 fork 只維護 Windows，沒有自動執行的 macOS 工作會用到這些快取，而 macOS 執行器常常排不到，讓排程變紅。只移除兩列 macOS；Windows 與 Ubuntu 保留。

@@ -14,7 +14,8 @@ name: Cache warm
 on:
   schedule:
     # Fork: weekly instead of nightly. GitHub suspended Actions on this fork on
-    # 2026-12-12 for usage scale; this job's two macOS legs were the main cost.
+    # 2026-12-12 for usage scale; this job's two macOS legs were the main cost and are gone
+    # (Windows-only fork, docs/DECISIONS.md 2026-12-25).
     - cron: '17 2 * * 0'
   workflow_dispatch: {}
 
@@ -29,8 +30,6 @@ jobs:
         include:
           - { os: ubuntu-latest, cc: gcc, cxx: g++ }
           - { os: ubuntu-24.04-arm, cc: gcc, cxx: g++ }
-          - { os: macos-15, cc: cc, cxx: c++ }
-          - { os: macos-15-intel, cc: cc, cxx: c++ }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
