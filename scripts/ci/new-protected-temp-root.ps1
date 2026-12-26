@@ -62,7 +62,14 @@ function Set-ProtectedAcl([string]$Path) {
     # DirectoryInfo.SetAccessControl writes only the owner and DACL sections we
     # built. Set-Acl also writes an (empty) SACL, which needs SeSecurityPrivilege
     # and fails for a non-elevated developer shell.
-    (Get-Item -LiteralPath $Path).SetAccessControl($acl)
+    # Windows PowerShell has it as an instance method; PowerShell 7 only as a
+    # static extension.
+    $item = Get-Item -LiteralPath $Path
+    if ($item.PSObject.Methods['SetAccessControl']) {
+        $item.SetAccessControl($acl)
+    } else {
+        [System.IO.FileSystemAclExtensions]::SetAccessControl($item, $acl)
+    }
 }
 
 $root = Join-Path $env:USERPROFILE ($Prefix + [guid]::NewGuid().ToString('N'))

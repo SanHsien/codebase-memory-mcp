@@ -3185,7 +3185,7 @@ static bool lexical_binding_active_at(const WalkState *state, uint32_t scope_id,
             continue;
         }
         uint32_t active_end = binding->active_end ? binding->active_end : scope->end_byte;
-        if (binding->active_start <= position && position < active_end) {
+        if (position < active_end) {
             return true;
         }
     }

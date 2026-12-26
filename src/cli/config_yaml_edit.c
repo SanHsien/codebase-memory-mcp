@@ -396,14 +396,10 @@ static bool yaml_reap_stale_lock(const wchar_t *wide_path) {
     }
     FILETIME now_ft;
     GetSystemTimeAsFileTime(&now_ft);
-    ULARGE_INTEGER now;
-    ULARGE_INTEGER written;
-    now.LowPart = now_ft.dwLowDateTime;
-    now.HighPart = now_ft.dwHighDateTime;
-    written.LowPart = data.ftLastWriteTime.dwLowDateTime;
-    written.HighPart = data.ftLastWriteTime.dwHighDateTime;
-    if (now.QuadPart < written.QuadPart ||
-        (now.QuadPart - written.QuadPart) < (ULONGLONG)YAML_STALE_LOCK_SECONDS * 10000000ULL) {
+    const ULONGLONG now = ((ULONGLONG)now_ft.dwHighDateTime << 32) | now_ft.dwLowDateTime;
+    const ULONGLONG written =
+        ((ULONGLONG)data.ftLastWriteTime.dwHighDateTime << 32) | data.ftLastWriteTime.dwLowDateTime;
+    if (now < written || (now - written) < (ULONGLONG)YAML_STALE_LOCK_SECONDS * 10000000ULL) {
         return false;
     }
     return RemoveDirectoryW(wide_path) != 0;

@@ -5851,9 +5851,7 @@ int cbm_registry_find_ending_with(const cbm_registry_t *r, const char *suffix, c
     size_t slen = strlen(suffix);
     char *target = cbm_alloc(CBM_MEM_CLASS_OTHER, slen + REG_SUFFIX_ALLOC);
     if (!target) {
-        if (out) {
-            *out = NULL;
-        }
+        *out = NULL;
         return 0;
     }
     target[0] = '.';

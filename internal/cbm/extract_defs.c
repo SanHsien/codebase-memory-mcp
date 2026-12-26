@@ -4379,7 +4379,6 @@ static int collect_modifier_decorators(CBMArena *a, TSNode modifiers, const char
 static const char **extract_decorators(CBMExtractCtx *ctx, TSNode node, const CBMLangSpec *spec) {
     CBMArena *a = ctx->arena;
     const char *source = ctx->source;
-    CBMLanguage lang = ctx->language;
     if (!spec->decorator_node_types || !spec->decorator_node_types[0]) {
         return NULL;
     }
@@ -4404,7 +4403,7 @@ static const char **extract_decorators(CBMExtractCtx *ctx, TSNode node, const CB
     int mod_count = 0;
     int child_count = 0;
     if (count == 0) {
-        wn = find_jvm_modifiers(node, lang, wrappers, MAX_ATTR_WRAPPERS);
+        wn = find_jvm_modifiers(node, ctx->language, wrappers, MAX_ATTR_WRAPPERS);
         for (int w = 0; w < wn; w++) {
             mod_count += count_modifier_annotations(wrappers[w], spec);
         }
@@ -12593,6 +12592,7 @@ static void push_java_declarator_var(CBMExtractCtx *ctx, TSNode declarator, TSNo
 // One Variable per name of a Go var_spec / const_spec (`var a, b int`).
 /* user is the spec's value type text or NULL. The value's type reaches other
  * files (pkg.V.Method()), never the graph (CBMDefTypeFacts.value_type). */
+// cppcheck-suppress constParameterCallback
 static void push_go_spec_var(CBMExtractCtx *ctx, TSNode name, TSNode owner, void *user) {
     const char *vtype = (const char *)user;
     int before = ctx->result->defs.count;

@@ -6,173 +6,38 @@
   "reviewed_release": "v0.13.0",
   "reviewed_through": "297cc707df4ec53f54e3abfe4e73713f545602a4",
   "reviewed_date": "2026-12-27",
-  "reviewed_pr_through": 3072,
-  "reviewed_issue_through": 3074,
+  "reviewed_pr_through": 3293,
+  "reviewed_issue_through": 3297,
   "decision_log": "docs/DECISIONS.md",
   "monitored": [
     {
-      "item": "pr#2809",
-      "head": "12ed5de74a3f",
-      "state": "open"
-    },
-    {
-      "item": "pr#2909",
-      "head": "ae3c3e115f57",
-      "state": "open"
-    },
-    {
       "item": "pr#2914",
-      "head": "cfdf2b983800",
+      "head": "b73e98a7e8db",
       "state": "draft"
     },
     {
       "item": "pr#2915",
-      "head": "022d4b4e333a",
+      "head": "528460230482",
       "state": "draft"
     },
     {
-      "item": "pr#2965",
-      "head": "75d766612a46",
+      "item": "pr#3138",
+      "head": "64495056d842",
+      "state": "draft"
+    },
+    {
+      "item": "pr#3157",
+      "head": "fbf852847824",
       "state": "open"
     },
     {
-      "item": "pr#2976",
-      "head": "16906e43dc6a",
+      "item": "pr#3158",
+      "head": "058490352223",
       "state": "open"
     },
     {
-      "item": "pr#2979",
-      "head": "f75e3587dd9d",
-      "state": "open"
-    },
-    {
-      "item": "pr#2987",
-      "head": "262d383e834d",
-      "state": "open"
-    },
-    {
-      "item": "pr#2990",
-      "head": "cd14cda81bbc",
-      "state": "open"
-    },
-    {
-      "item": "pr#2991",
-      "head": "7b15adee5d10",
-      "state": "open"
-    },
-    {
-      "item": "pr#2994",
-      "head": "438fc758977e",
-      "state": "open"
-    },
-    {
-      "item": "pr#2996",
-      "head": "d8a5932abbc4",
-      "state": "open"
-    },
-    {
-      "item": "pr#3000",
-      "head": "7398a093c61a",
-      "state": "open"
-    },
-    {
-      "item": "pr#3012",
-      "head": "81b441e02485",
-      "state": "open"
-    },
-    {
-      "item": "pr#3019",
-      "head": "bdff1bb770f9",
-      "state": "open"
-    },
-    {
-      "item": "pr#3023",
-      "head": "9e0c5126604f",
-      "state": "open"
-    },
-    {
-      "item": "pr#3028",
-      "head": "9c057d43803b",
-      "state": "open"
-    },
-    {
-      "item": "pr#3029",
-      "head": "60339bcfaba0",
-      "state": "open"
-    },
-    {
-      "item": "pr#3038",
-      "head": "98c89d3cd887",
-      "state": "open"
-    },
-    {
-      "item": "pr#3039",
-      "head": "4516361b7616",
-      "state": "open"
-    },
-    {
-      "item": "pr#3045",
-      "head": "592be447379d",
-      "state": "open"
-    },
-    {
-      "item": "pr#3048",
-      "head": "7ea7612a789e",
-      "state": "open"
-    },
-    {
-      "item": "pr#3049",
-      "head": "f05a684179c8",
-      "state": "open"
-    },
-    {
-      "item": "pr#3052",
-      "head": "3800ec41a63b",
-      "state": "open"
-    },
-    {
-      "item": "pr#3053",
-      "head": "8224b064c614",
-      "state": "open"
-    },
-    {
-      "item": "pr#3054",
-      "head": "cf7581a6d6f0",
-      "state": "open"
-    },
-    {
-      "item": "pr#3056",
-      "head": "e0a810d3a787",
-      "state": "open"
-    },
-    {
-      "item": "pr#3064",
-      "head": "cbe07f1f80d3",
-      "state": "open"
-    },
-    {
-      "item": "pr#3066",
-      "head": "e473a0e67cbf",
-      "state": "open"
-    },
-    {
-      "item": "pr#3067",
-      "head": "6b9a1a63a254",
-      "state": "open"
-    },
-    {
-      "item": "pr#3069",
-      "head": "3f7a6f8a842f",
-      "state": "open"
-    },
-    {
-      "item": "pr#3071",
-      "head": "dfd213935460",
-      "state": "open"
-    },
-    {
-      "item": "pr#3072",
-      "head": "a978c026f581",
+      "item": "pr#3283",
+      "head": "e1c3d21a6863",
       "state": "open"
     }
   ]

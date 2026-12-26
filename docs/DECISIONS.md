@@ -51,8 +51,14 @@ OSV 指出 `pytest` 在 9.0.3 以前的暫存目錄處理有弱點（CVE-2025-71
 
 維護者只用 Windows，本 fork 直接推 `main`，PR 只有 Dependabot 開的。`pr.yml` 大多在 macOS 與 Linux 上跑，對這種 PR 沒有幫助；`smoke.yml` 只在上游的 `qa/smoke-**` 分支觸發；另外兩個只替 `pr.yml` 準備快取與測試清單。檔案都保留，減少同步衝突，可用 `gh workflow enable` 復原。
 
-`main` 與 PR 仍由 `gate (windows / py3.14)` 把關。C 程式碼改動用 `docs/DEVELOPMENT.md` 的 MSYS2 步驟在本機驗證，或手動啟動 `dry-run.yml`。
+`main` 與 PR 仍由 `gate (windows / py3.14)` 把關。C 程式碼改動用 `docs/DEVELOPMENT.md` 的 MSYS2 步驟在本機驗證，或手動啟動 `c-tests-windows.yml`（只跑 Windows；2026-12-27 新增）。
 
 ## 2026-12-27：F8（移除 hook 後留下空的 `hooks`）結案，不修
 
 讀 `src/cli/cli.c` 確認：移除最後一個 hook 時，`write_hook_event_array` 會刪掉整個事件，只留下 `"hooks": {}`。這個空物件不影響任何 agent，重新安裝也會照常寫入（`cli_hermes_hook_reinstalls_after_uninstall_empties_hooks` 已涵蓋空容器）。程式無法分辨空的 `hooks` 是本工具建立的，還是使用者原本就有，刪掉反而會動到不屬於自己的設定。取代 2026-11-16「先寫重現測試」的裁決。這次只讀程式，沒有另寫測試。
+
+## 2026-12-27：同步 v0.13.0；上游改追發行版
+
+- 內容與逐段衝突處理見 [`records/upstream-triage-2026-12-27.md`](records/upstream-triage-2026-12-27.md)。
+- `tools/upstream_baseline.json` 改為 `track: release`：上游 `main` 一天約 60 個 commit，追不完也不需要；本 fork 鏡像的就是發行版。發行版之後才開的 PR／issue 留到下一版再分流。
+- 新增 fork 自有的 `c-tests-windows.yml`：上游的 `dry-run.yml` 會跑 macOS、Linux 與 ARM，維護者用不到。推到 `ci/**` 分支會自動跑。
