@@ -52,3 +52,7 @@ OSV 指出 `pytest` 在 9.0.3 以前的暫存目錄處理有弱點（CVE-2025-71
 維護者只用 Windows，本 fork 直接推 `main`，PR 只有 Dependabot 開的。`pr.yml` 大多在 macOS 與 Linux 上跑，對這種 PR 沒有幫助；`smoke.yml` 只在上游的 `qa/smoke-**` 分支觸發；另外兩個只替 `pr.yml` 準備快取與測試清單。檔案都保留，減少同步衝突，可用 `gh workflow enable` 復原。
 
 `main` 與 PR 仍由 `gate (windows / py3.14)` 把關。C 程式碼改動用 `docs/DEVELOPMENT.md` 的 MSYS2 步驟在本機驗證，或手動啟動 `dry-run.yml`。
+
+## 2026-12-27：F8（移除 hook 後留下空的 `hooks`）結案，不修
+
+讀 `src/cli/cli.c` 確認：移除最後一個 hook 時，`write_hook_event_array` 會刪掉整個事件，只留下 `"hooks": {}`。這個空物件不影響任何 agent，重新安裝也會照常寫入（`cli_hermes_hook_reinstalls_after_uninstall_empties_hooks` 已涵蓋空容器）。程式無法分辨空的 `hooks` 是本工具建立的，還是使用者原本就有，刪掉反而會動到不屬於自己的設定。取代 2026-11-16「先寫重現測試」的裁決。這次只讀程式，沒有另寫測試。

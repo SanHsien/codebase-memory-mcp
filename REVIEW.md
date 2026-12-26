@@ -158,7 +158,7 @@
 | F5 `search_scratch_t` 註解稱從不以名稱重開 | 屬實但無法改成傳 fd（find／sort 是獨立程序），改註解說明例外與安全理由 | `3fb4311c` |
 | F6 `windows_volume_present` 遇 `/c/...` 回 true | 屬實，已修 | `2ede8a5a` |
 | F7 目錄項名稱截斷可能切斷 UTF-8 | 屬實，已修 | `31c11b1a` |
-| F8 hook 解除後留空殼、F9 `ACCESS_DENIED` 重試 | 只記錄，未重現未修；列在 `ROADMAP.md` 中期表 | — |
+| F8 hook 解除後留空殼、F9 `ACCESS_DENIED` 重試 | F8 於 2026-12-27 結案不修（理由見 `docs/DECISIONS.md`）；F9 未重現未修，列在 `ROADMAP.md` 中期表 | — |
 
 ## 未結
 

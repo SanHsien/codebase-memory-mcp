@@ -1,29 +1,29 @@
 # 路線圖
 
 > 本 repo 後續工作的單一真相源。做完一項，就在同一個 commit 刪掉那一列；新工作只加在這裡。
-> 現況段的數字是 2026-10-29 依 `main` `399cf17bcf1a` 查的快照，開工前先重查 GitHub。
+> 現況段的數字是 2026-12-27 依 `main` `c2df69fa8` 查的快照，開工前先重查 GitHub。
 
 ## 現況
 
 `codebase-memory-mcp` 是 `DeusData/codebase-memory-mcp` 的維護 fork：本機程式碼知識圖譜 MCP 伺服器，產品本體以上游為準，本 fork 只加維護層（Windows 維護 gate、上游追蹤與分岔登記、繁中 README；`FORK.md:1-8`）。最近 release 是 v0.12.1（2026-10-23，鏡像自上游 v0.12.1）。
-健康：open PR 0、Dependabot 與 code scanning 告警 0，`main` 上 CodeQL SAST、DCO、Fork CI、Dependency freshness、Upstream check、test-impact-artifact 最近一次皆 success；issues 在 GitHub 上已停用，open issue 數是「未查到」，不是 0（2026-10-29 `gh` 查詢）。
+健康：open PR 0、Dependabot 與 code scanning 告警 0，`main` 上 CodeQL SAST、DCO、Fork CI、Scorecard 最近一次皆 success；`Upstream check` 是紅的，代表上游有未審的新項目（見近期表）。CI 只在 Windows 跑測試（2026-12-26 起）。issues 在 GitHub 上已停用。
 上游審查水位在 commit `1111d9a9`、PR 3072、issue 3074（2026-11-22 增量三方合併，見 `docs/records/upstream-triage-2026-11-22.md`）（`tools/upstream_baseline.json`）；未併入的上游 PR 以 `monitored` 釘住 head。與上游「No common ancestor」是已知事實，同步用三方合併而非 `git merge` 上游歷史。之後是否出現未審項目，以 `python tools/check_upstream_updates.py --strict` 為準。
 
 ## 近期：可以直接動手
 
-目前沒有可直接動手的項目。
+| 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |
+| --- | --- | --- | --- | --- |
+| 同步上游 v0.13.0，並分流水位之後的 PR／issue | 上游自 `1111d9a` 起有 494 筆提交，2026-12-09 發了 v0.13.0；`Upstream check` 已轉紅 | 11 個衝突檔逐段合併，保留本 fork 的效能修正；合併前掃描隱藏內容；在 MSYS2 CLANG64 重跑完整 C 測試；`dev_check.ps1` 綠、`check_upstream_updates.py --strict` exit 0；分流寫進新的 `docs/records/upstream-triage-<日期>.md`；提交要 DCO 簽署，訊息不寫 `#編號` | Claude Opus | `docs/DECISIONS.md` 2026-12-25「同步 v0.13.0 的評估」；`docs/UPSTREAM.md` |
+| 鏡像 v0.13.0 release 並換掉 v0.12.1 | 上一列完成後才做 | 資產鏡像自上游且雜湊相符；tag 指向本 fork 同步到該版本的提交；只留最新一個 tag 與 release | Claude Sonnet | `docs/DECISIONS.md:4` |
 
 ## 中期：等條件成立再做
 
 | 項目 | 觸發條件 | 驗收方式 | 建議執行者 | 證據 |
 | --- | --- | --- | --- | --- |
 | 決定是否讓 test impact 支援 MSYS mount 路徑 | 維護者決定處理，或上游改動 `gf_native_metadata_path` | 先有 `/home` 類路徑的重現測試再修；登記分岔；無映射時仍 fail-closed | Claude Opus | `REVIEW.md`「未結」；`src/mcp/test_impact_git.c:718-746` |
-| 獨立覆核 F8：解除 hook 後留下空殼 | 已裁決處理（2026-11-16，主人授權小瑪裁決）：先在本 fork 寫重現測試，重現不了就以無法重現結案 | 解除 hook 後設定檔不留空的 hook 容器（先有重現測試）；登記分岔 | Claude Sonnet | `docs/DECISIONS.md` 2026-11-11 條；覆核報告原文，尚未在本 fork 重現 |
 | 獨立覆核 F9：`ACCESS_DENIED` 重試 | 已裁決暫緩（2026-11-16，主人授權小瑪裁決）：只在實測出現掃描程式鎖檔以外的 `ACCESS_DENIED` 暫時失敗時處理 | 先有重現測試再改重試判斷；不得放寬為對永久拒絕無限重試 | Claude Sonnet | `docs/DECISIONS.md` 2026-11-11 條；覆核報告原文，尚未在本 fork 重現 |
-| 鏡像上游新 release 並替換舊 tag／release | 上游發出比 v0.12.1 更新的 release | release 資產鏡像自上游且雜湊核對相符；tag 指向本 fork 同步到該版本的提交；舊 tag 與 release 移除，遠端 tag 只剩最新一個 | Claude Sonnet（刪遠端 tag 前維護者確認） | `docs/DECISIONS.md:4`；`gh release list -R DeusData/codebase-memory-mcp -L 3` 查詢（上游最近 release） |
-| ruff 延後紀錄重新評估 | PyPI 出現比 0.17.6 更新的 ruff（2026-11-21 已以 0.17.6 重審），`Dependency freshness` 轉紅 | 用新版跑 gate 規則（`--select E9,F`）通過後更新 `.github/dependency-deferrals.json` 的 `deferredLatest` 與理由，下限不變；`Dependency freshness` success | Claude Haiku | `ddabaffc`；`REVIEW.md:135-` 2026-10-28 段 |
+| ruff 延後紀錄重新評估 | PyPI 出現比 0.17.8 更新的 ruff（2026-12-26 已以 0.17.8 重審），`Dependency freshness` 轉紅 | 用新版跑 gate 規則（`--select E9,F`）通過後更新 `.github/dependency-deferrals.json` 的 `deferredLatest` 與理由，下限不變；`Dependency freshness` success | Claude Haiku | `eecfd5d11`；`REVIEW.md:135-` 2026-10-28 段 |
 | 在本機驗證 graph-ui 的測試 | 需要在本機改動並驗證 `graph-ui/` | 改用 CI 使用的 Node 版本跑 vitest，結果與 CI 一致；本機 Node 26 目前 22 個檔失敗，修改前基準同樣失敗，與 dompurify 無關 | Claude Sonnet | 接續開發報告（2026-10-2x）「刻意不做／延後」第三條 |
-| 同步上游新 commit 並分流新 PR／issue | `Upstream check` workflow（週一 03:00 UTC）轉 failure，或 `monitored` 釘住的 PR（含 Windows 相關的 2996、3019）合併或 head 變動；failure 代表有未審項目，不是工具壞 | 照 `docs/UPSTREAM.md` 步驟：三方合併前掃描隱藏內容（長空白、超長行、`eval`、base64、零寬／雙向字元）；分流寫進新的 `docs/records/upstream-triage-<日期>.md`；動到 C 時先有失敗測試，並在 MSYS2 CLANG64 跑受影響 suite（含 `test_stack_overflow`、`test_watcher`）；`dev_check.ps1` 綠、`check_upstream_updates.py --strict` exit 0、水位推進；提交訊息不寫 `#編號`、需 DCO 簽署 | Claude Sonnet | `docs/UPSTREAM.md`；`docs/records/upstream-triage-2026-11-22.md` |
 
 ## 刻意不做
 
