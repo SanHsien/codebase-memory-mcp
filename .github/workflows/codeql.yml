@@ -20,6 +20,8 @@ name: CodeQL SAST
 on:
   push:
     branches: [main]
+    # Fork: a notes-only push has nothing to scan (docs/DECISIONS.md, 2026-12-26).
+    paths-ignore: ["**/*.md"]
   schedule:
     - cron: "23 5 * * 1"
   workflow_dispatch:

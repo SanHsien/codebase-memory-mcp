@@ -102,7 +102,8 @@
 | `graph-ui/package-lock.json` | 對應上游 `package.json` | 隨本表 `graph-ui/package.json` 重新產生 | 同上 | 與 `graph-ui/package.json` 一起處理；衝突時採用上游版本後重跑 `npm install --package-lock-only` |
 | `graph-ui/tools/lib/static-proxy.mjs` | 開發用靜態代理改寫 Host、丟掉 Origin 後轉給 C 伺服器，請求本體無上限緩衝 | 轉發前自己檢查：Host 不是代理自己的迴圈位址與埠、或 Origin 為外來者就回 403；請求本體超過 `MAX_BODY_BYTES`（1 MiB）回 413（`isOwnRequest`、`BodyTooLargeError`；有測試 `static-proxy.test.mjs`） | DNS rebinding 的頁面可經代理打到 C 伺服器；`readBody` 無上限緩衝（commit 45e1c697） | 上游若自己加上 Host／Origin 檢查與本體上限，採用上游版本並刪本列；否則保留本 fork 的修正 |
 | `.github/workflows/cache-warm.yml` | 每天 02:17 UTC 的排程（`17 2 * * *`） | 排程改為每週日（`17 2 * * 0`），移除兩列 macOS，並加註解說明原因 | 2026-12-12 GitHub 以 Actions 用量過大停用本 fork 的 workflow；本 job 在 2 個 macOS、ARM 與 Windows runner 建置，是主要用量（見 `FORK.md` 的「Actions 用量」） | 上游改這個檔案時採用上游內容，再把 cron 改回每週日；上游若自己降頻到每週或更低，採用上游版本並刪本列 |
-| `.github/workflows/codeql.yml` | `codeql-action` 釘在較舊的 v4 提交 | 釘在 v4.39.7 | 該版修正 GHSA-r4rr-x8p7-qv2x（token 可能外洩） | 上游升到 v4.39.7 以上就採用上游版本並刪本列 |
+| `.github/workflows/codeql.yml` | `codeql-action` 釘在較舊的 v4 提交 | 釘在 v4.39.7；push 略過只改 Markdown 的提交 | 該版修正 GHSA-r4rr-x8p7-qv2x（token 可能外洩）；減少 Actions 用量 | 上游升到 v4.39.7 以上就採用上游版本，保留 `paths-ignore` |
+| `.github/workflows/test-impact-artifact.yml` | 每次推送 main 都建產物 | 拿掉 push 觸發，只留每週與手動 | 每次約 52 分鐘，本 fork 很少有 PR | 採用上游內容，保留不含 push 的觸發 |
 | `.github/workflows/scorecard.yml` | `codeql-action` 釘在較舊的 v4 提交 | 釘在 v4.39.7 | 該版修正 GHSA-r4rr-x8p7-qv2x（token 可能外洩） | 上游升到 v4.39.7 以上就採用上游版本並刪本列 |
 | `scripts/memory-core-baseline.txt` | 各檔直接呼叫 `malloc`／`free` 的上限 | 五個檔案的數字往下調，等於本 fork 的實際值 | 檢查要求實際值下降時同步調低，否則失敗 | 同步上游後跑 `scripts/ci/lint-mem.sh`，照它的輸出更新；只准調低 |
 | `pkg/pypi/requirements-publish.txt` | `docutils` 0.23 | `docutils` 0.23.1（Dependabot PR 5） | 發布工具鏈的安全更新 | 上游升到 0.23.1 以上就採用上游版本並刪本列 |

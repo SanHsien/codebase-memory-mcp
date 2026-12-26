@@ -8,9 +8,10 @@
 # (scripts/ci/test-impact-bundle.sh) and never narrows on anything else.
 name: test-impact-artifact
 
+# Fork: no push trigger. Each run takes about 52 minutes and pull requests are
+# rare here; without a bundle for the merge base a PR runs every suite.
+# See docs/DECISIONS.md, 2026-12-26.
 on:
-  push:
-    branches: [main]
   schedule:
     - cron: "23 3 * * 0" # weekly full refresh, Sunday 03:23 UTC
   workflow_dispatch:
