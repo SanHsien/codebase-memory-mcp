@@ -174,10 +174,7 @@ static void scan_string_consts_python(CBMExtractCtx *ctx, chan_const_table_t *tb
             }
         }
 
-        uint32_t count = ts_node_child_count(node);
-        for (int i = (int)count - SKIP_ONE; i >= 0; i--) {
-            ts_nstack_push(&stack, ts_node_child(node, (uint32_t)i));
-        }
+        ts_nstack_push_children(&stack, node);
     }
 }
 
@@ -591,10 +588,7 @@ static void extract_channels_python(CBMExtractCtx *ctx) {
         } else if (strcmp(kind, "decorator") == 0) {
             py_process_decorator(ctx, node, &consts);
         }
-        uint32_t count = ts_node_child_count(node);
-        for (int i = (int)count - SKIP_ONE; i >= 0; i--) {
-            ts_nstack_push(&stack, ts_node_child(node, (uint32_t)i));
-        }
+        ts_nstack_push_children(&stack, node);
     }
 }
 
@@ -666,10 +660,7 @@ static void extract_channels_go(CBMExtractCtx *ctx) {
         if (strcmp(ts_node_type(node), "call_expression") == 0) {
             go_process_call(ctx, node);
         }
-        uint32_t count = ts_node_child_count(node);
-        for (int i = (int)count - SKIP_ONE; i >= 0; i--) {
-            ts_nstack_push(&stack, ts_node_child(node, (uint32_t)i));
-        }
+        ts_nstack_push_children(&stack, node);
     }
 }
 
@@ -766,10 +757,7 @@ static void extract_channels_java(CBMExtractCtx *ctx) {
         } else if (strcmp(kind, "marker_annotation") == 0 || strcmp(kind, "annotation") == 0) {
             java_process_annotation(ctx, node);
         }
-        uint32_t count = ts_node_child_count(node);
-        for (int i = (int)count - SKIP_ONE; i >= 0; i--) {
-            ts_nstack_push(&stack, ts_node_child(node, (uint32_t)i));
-        }
+        ts_nstack_push_children(&stack, node);
     }
 }
 
@@ -832,10 +820,7 @@ static void extract_channels_csharp(CBMExtractCtx *ctx) {
         if (strcmp(ts_node_type(node), "invocation_expression") == 0) {
             csharp_process_call(ctx, node);
         }
-        uint32_t count = ts_node_child_count(node);
-        for (int i = (int)count - SKIP_ONE; i >= 0; i--) {
-            ts_nstack_push(&stack, ts_node_child(node, (uint32_t)i));
-        }
+        ts_nstack_push_children(&stack, node);
     }
 }
 
@@ -895,10 +880,7 @@ static void extract_channels_ruby(CBMExtractCtx *ctx) {
         if (strcmp(ts_node_type(node), "call") == 0) {
             ruby_process_call(ctx, node);
         }
-        uint32_t count = ts_node_child_count(node);
-        for (int i = (int)count - SKIP_ONE; i >= 0; i--) {
-            ts_nstack_push(&stack, ts_node_child(node, (uint32_t)i));
-        }
+        ts_nstack_push_children(&stack, node);
     }
 }
 
@@ -1063,10 +1045,7 @@ static void extract_channels_elixir(CBMExtractCtx *ctx) {
                 elixir_process_call(ctx, node);
             }
         }
-        uint32_t count = ts_node_child_count(node);
-        for (int i = (int)count - SKIP_ONE; i >= 0; i--) {
-            ts_nstack_push(&stack, ts_node_child(node, (uint32_t)i));
-        }
+        ts_nstack_push_children(&stack, node);
     }
 }
 
@@ -1136,10 +1115,7 @@ static void extract_channels_rust(CBMExtractCtx *ctx) {
         if (strcmp(ts_node_type(node), "call_expression") == 0) {
             rust_process_call(ctx, node);
         }
-        uint32_t count = ts_node_child_count(node);
-        for (int i = (int)count - SKIP_ONE; i >= 0; i--) {
-            ts_nstack_push(&stack, ts_node_child(node, (uint32_t)i));
-        }
+        ts_nstack_push_children(&stack, node);
     }
 }
 

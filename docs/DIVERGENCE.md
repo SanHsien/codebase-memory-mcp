@@ -50,7 +50,6 @@
 | `internal/cbm/lsp/py_lsp.c` | walrus 綁定、括號、註解型別無深度上限；只走訪第一個 elif；`A \| None` 的管線旗標被重設 | 深度上限並以迴圈拆括號；走訪所有 elif／else；修正管線判斷。遞迴 lambda 的重入保護上游已自己修好（PR 2422，2026-10-28 同步改用上游的 `expanding` 旗標） | stack overflow；else 分支呼叫未解析；PEP 604 回傳型別失效（皆有回歸測試） | 上游若自己修好，採用上游版本並刪本列；否則保留本 fork 的修正 |
 | `internal/cbm/lsp/rust_lsp.c` | 型別文字解析的深度參數被同名區域變數遮蔽 | 更名並讓上限生效 | 深泛型 stack overflow（有回歸測試）。泛型 impl 的 self 型別保留 `<'a>` 上游已自己修好（2026-10-19 同步時採用上游版本，fork 的回歸測試保留） | 上游若自己修好，採用上游版本並刪本列；否則保留本 fork 的修正 |
 | `internal/cbm/lsp/rust_rustdoc.c` | `join_path` 未夾住 snprintf 回傳值；型別解析無深度上限 | 夾住位移；深度上限 | ASan 實測堆疊緩衝區越界讀取、use-after-scope、stack overflow（皆有回歸測試） | 上游若自己修好，採用上游版本並刪本列；否則保留本 fork 的修正 |
-| `internal/cbm/lsp/type_registry.c` | 方法索引配置在 registry 的長期 arena | 改用索引用的暫存 arena | 每個檔案洩漏到整次索引的 arena（有回歸測試） | 上游若自己修好，採用上游版本並刪本列；否則保留本 fork 的修正 |
 | `internal/cbm/lsp/type_rep.c` | union 攤平緩衝區上限 count*2+4 | 依實際成員數配置 | 大型巢狀 union 遺失成員（有回歸測試） | 上游若自己修好，採用上游版本並刪本列；否則保留本 fork 的修正 |
 | `tests/test_c_lsp.c` | — | 新增回歸測試 | 對應 c_lsp.c 修正 | 隨 c_lsp.c 一起處理 |
 | `tests/test_cs_lsp.c` | — | 新增回歸測試 | 對應 cs_lsp.c 修正 | 隨 cs_lsp.c 一起處理 |

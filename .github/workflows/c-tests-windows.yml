@@ -1,0 +1,25 @@
+name: C tests (Windows)
+
+# 本 fork 自有：只在 Windows 跑產品的 C 測試。上游的 dry-run.yml 會跑全部平台。
+# 手動啟動；同步上游或改 C 程式碼時，也可以推到 ci/** 試跑分支。
+on:
+  workflow_dispatch:
+  push:
+    branches: ["ci/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c-tests-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    uses: ./.github/workflows/_lint.yml
+
+  test:
+    uses: ./.github/workflows/_test.yml
+    with:
+      shard_suites: true
+      lanes: '["windows","windows-guards"]'
