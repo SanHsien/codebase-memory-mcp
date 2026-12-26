@@ -1,7 +1,7 @@
 # 決策紀錄
 
 - **上游基準**：`DeusData/codebase-memory-mcp` `main`（MIT）。同步規則見 [`UPSTREAM.md`](UPSTREAM.md)。
-- **只留 `main` 分支與最新的上游版本 tag／release**（目前 `v0.12.1`）：release 資產鏡像自上游並核對雜湊，tag 指向本 fork 同步到該版本的提交；上游發新版時換掉舊的。上游的其他分支與舊 tag 不留在 fork；名稱與 SHA 存於 [`records/`](records/)，上游 repo 仍保有。
+- **只留 `main` 分支與最新的上游版本 tag／release**（目前 `v0.13.0`）：release 資產鏡像自上游並核對雜湊，tag 指向本 fork 同步到該版本的提交；上游發新版時換掉舊的。上游的其他分支與舊 tag 不留在 fork；名稱與 SHA 存於 [`records/`](records/)，上游 repo 仍保有。
 - **不刪非 Windows 的程式碼與文件**：本專案要能索引各平台、各語言的專案，且發佈、測試與 CI 相互引用這些檔案。「Windows 為主」由文件、CI 與 gate 表達。
 - **動 C 原始碼的規則**：先寫會失敗的測試、確認失敗再修；本機以 MSYS2 CLANG64 建置與跑相關 suite。
 - **README**：上游英文原文移到 `README.en.md`，另寫繁中 `README.md`，避免每次同步整檔衝突。
@@ -62,3 +62,4 @@ OSV 指出 `pytest` 在 9.0.3 以前的暫存目錄處理有弱點（CVE-2025-71
 - 內容與逐段衝突處理見 [`records/upstream-triage-2026-12-27.md`](records/upstream-triage-2026-12-27.md)。
 - `tools/upstream_baseline.json` 改為 `track: release`：上游 `main` 一天約 60 個 commit，追不完也不需要；本 fork 鏡像的就是發行版。發行版之後才開的 PR／issue 留到下一版再分流。
 - 新增 fork 自有的 `c-tests-windows.yml`：上游的 `dry-run.yml` 會跑 macOS、Linux 與 ARM，維護者用不到。推到 `ci/**` 分支會自動跑。
+- 帶入上游 `941563d0c`：發行後才把各套件檔的版本與雜湊改成 v0.13.0。少了它，`test_version_metadata_contract.sh` 會失敗。

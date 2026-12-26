@@ -7,7 +7,7 @@ Fork maintenance changes only; for product changes see upstream releases.
 ## [Unreleased]
 
 - Traditional Chinese `README.md`, maintenance docs, Windows maintenance gate, upstream tracking and divergence-registry checks, matching CI.
-- Only the `main` branch and the latest upstream version tag/release are kept (currently `v0.12.1`, assets mirrored from upstream).
+- Only the `main` branch and the latest upstream version tag/release are kept (currently `v0.13.0`, assets mirrored from upstream).
 - Triage record of open upstream issues/PRs.
 - Fixes for Windows-relevant defects with regression tests (cypher overflow and resource exhaustion, watcher on non-ASCII paths and unplugged drives, `cbm_setenv`, `cbm_readdir`, HTTP UI, like hints, installer verification, and more); see `REVIEW.md`.
 - Second review pass: store, route data flows, extractors, TOML multi-line arrays, file-size cap, allocation checks; see `REVIEW.md`.

@@ -5,7 +5,7 @@
 
 ## 現況
 
-`codebase-memory-mcp` 是 `DeusData/codebase-memory-mcp` 的維護 fork：本機程式碼知識圖譜 MCP 伺服器，產品本體以上游為準，本 fork 只加維護層（Windows 維護 gate、上游追蹤與分岔登記、繁中 README；`FORK.md:1-8`）。最近 release 是 v0.12.1（2026-10-23，鏡像自上游 v0.12.1）。
+`codebase-memory-mcp` 是 `DeusData/codebase-memory-mcp` 的維護 fork：本機程式碼知識圖譜 MCP 伺服器，產品本體以上游為準，本 fork 只加維護層（Windows 維護 gate、上游追蹤與分岔登記、繁中 README；`FORK.md:1-8`）。最近 release 是 v0.13.0（2026-12-27，鏡像自上游 v0.13.0）。
 健康：open PR 0、Dependabot 與 code scanning 告警 0，`main` 上 CodeQL SAST、DCO、Fork CI、Scorecard 最近一次皆 success。CI 只在 Windows 跑測試（2026-12-26 起）。issues 在 GitHub 上已停用。
 上游審查水位在 v0.13.0（`297cc707`）、PR 3293、issue 3297（2026-12-27 三方合併，見 `docs/records/upstream-triage-2026-12-27.md`）；只追發行版（`tools/upstream_baseline.json`），還開著的上游 PR 以 `monitored` 釘住 head。與上游「No common ancestor」是已知事實，同步用三方合併而非 `git merge` 上游歷史。之後是否出現未審項目，以 `python tools/check_upstream_updates.py --strict` 為準。
 
@@ -13,7 +13,6 @@
 
 | 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |
 | --- | --- | --- | --- | --- |
-| 鏡像 v0.13.0 release 並換掉 v0.12.1 | 程式碼已同步到 v0.13.0，release 還停在 v0.12.1 | 資產鏡像自上游且雜湊相符；tag 指向本 fork 同步到該版本的提交；只留最新一個 tag 與 release | Claude Sonnet | `docs/DECISIONS.md:4` |
 
 ## 中期：等條件成立再做
 
