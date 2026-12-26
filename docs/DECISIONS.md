@@ -46,3 +46,9 @@ OSV 指出 `pytest` 在 9.0.3 以前的暫存目錄處理有弱點（CVE-2025-71
 ## 2026-12-25：`cache-warm` 不再預熱 macOS
 
 本 fork 只維護 Windows，沒有自動執行的 macOS 工作會用到這些快取，而 macOS 執行器常常排不到，讓排程變紅。只移除兩列 macOS；Windows 與 Ubuntu 保留。
+
+## 2026-12-26：停用 `pr.yml`、`smoke.yml`、`cache-warm`、`test-impact-artifact`
+
+維護者只用 Windows，本 fork 直接推 `main`，PR 只有 Dependabot 開的。`pr.yml` 大多在 macOS 與 Linux 上跑，對這種 PR 沒有幫助；`smoke.yml` 只在上游的 `qa/smoke-**` 分支觸發；另外兩個只替 `pr.yml` 準備快取與測試清單。檔案都保留，減少同步衝突，可用 `gh workflow enable` 復原。
+
+`main` 與 PR 仍由 `gate (windows / py3.14)` 把關。C 程式碼改動用 `docs/DEVELOPMENT.md` 的 MSYS2 步驟在本機驗證，或手動啟動 `dry-run.yml`。
