@@ -1,7 +1,8 @@
 name: C tests (Windows)
 
-# 本 fork 自有：只在 Windows 跑產品的 C 測試。上游的 dry-run.yml 會跑全部平台。
-# 手動啟動；同步上游或改 C 程式碼時，也可以推到 ci/** 試跑分支。
+# Fork-owned: the C suites on Windows only (upstream's dry-run.yml runs every platform).
+# Start it by hand, or push to a ci/** branch when syncing upstream or changing C code.
+# Keep this file ASCII: tests/ reads every workflow with the platform code page.
 on:
   workflow_dispatch:
   push:
