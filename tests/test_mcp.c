@@ -28436,7 +28436,8 @@ TEST(search_code_windows_rejects_unicode_single_quotes) {
         char *inner = extract_text_content(response);
         free(response);
         ASSERT_NOT_NULL(inner);
-        ASSERT_NOT_NULL(strstr(inner, "path or file_pattern contains invalid characters"));
+        ASSERT_NOT_NULL(
+            strstr(inner, "project root_path contains characters search_code cannot pass"));
         free(inner);
     }
     cbm_mcp_server_free(srv);
