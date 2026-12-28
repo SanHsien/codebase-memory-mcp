@@ -63,3 +63,11 @@ OSV 指出 `pytest` 在 9.0.3 以前的暫存目錄處理有弱點（CVE-2025-71
 - `tools/upstream_baseline.json` 改為 `track: release`：上游 `main` 一天約 60 個 commit，追不完也不需要；本 fork 鏡像的就是發行版。發行版之後才開的 PR／issue 留到下一版再分流。
 - 新增 fork 自有的 `c-tests-windows.yml`：上游的 `dry-run.yml` 會跑 macOS、Linux 與 ARM，維護者用不到。推到 `ci/**` 分支會自動跑。
 - 帶入上游 `941563d0c`：發行後才把各套件檔的版本與雜湊改成 v0.13.0。少了它，`test_version_metadata_contract.sh` 會失敗。
+
+## 2026-12-28：OpenSSF Scorecard 只留每週一次
+
+GitHub 會因 Actions 用量停用整個 fork（近期已有數個 fork 遇到），所以先關掉沒有作用的觸發。改檔而不是用 `gh workflow disable`：按網頁的 Enable 會把停用的 workflow 一起重新打開。
+
+這個評分看的是 repo 設定，不隨每次推送改變；兩週內被推送觸發 11 次。每週排程保留，另可手動執行。
+
+**還原**：把該檔的 `on:` 改回上游版本。

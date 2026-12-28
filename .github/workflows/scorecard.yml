@@ -1,10 +1,11 @@
 name: OpenSSF Scorecard
 
+# Fork patch: weekly only, not on every push. See docs/DECISIONS.md, 2026-12-28.
 on:
-  push:
-    branches: [main]
   schedule:
     - cron: '0 6 * * 1' # Every Monday at 06:00 UTC
+  workflow_dispatch:
+
 
 permissions: read-all
 
